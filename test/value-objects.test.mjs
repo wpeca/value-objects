@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  DisplayName,
   FirstName,
+  InvalidDisplayNameError,
   InvalidFirstNameError,
   InvalidLastNameError,
   InvalidPasswordError,
@@ -85,6 +87,25 @@ describe("Password", () => {
 
     assert.equal(String(password), "Password(********)");
     assert.equal(JSON.stringify({ password }), '{"password":"[REDACTED]"}');
+  });
+});
+
+describe("DisplayName", () => {
+  it("trims and exposes the name", () => {
+    const name = DisplayName.create("  Ada Lovelace  ");
+
+    assert.equal(name.reveal(), "Ada Lovelace");
+    assert.equal(name.toString(), "Ada Lovelace");
+    assert.equal(JSON.stringify(name), '"Ada Lovelace"');
+    assert.equal(name.length, 12);
+    assert.equal(name.equals(DisplayName.create("Ada Lovelace")), true);
+    assert.equal(name.equals(DisplayName.create("Grace Hopper")), false);
+  });
+
+  it("rejects invalid names", () => {
+    assert.throws(() => DisplayName.create("   "), InvalidDisplayNameError);
+    assert.throws(() => DisplayName.create("a".repeat(51)), InvalidDisplayNameError);
+    assert.throws(() => DisplayName.create("Ada\nLovelace"), InvalidDisplayNameError);
   });
 });
 

@@ -1,8 +1,8 @@
 # identity-value-objects
 
-Small TypeScript package of domain value objects: `Password`, `FirstName`, and
-`LastName`. Zero runtime dependencies — password hashing uses Node's built-in
-`node:crypto` (scrypt).
+Small TypeScript package of domain value objects: `Password`, `FirstName`,
+`LastName`, and `DisplayName`. Zero runtime dependencies — password hashing
+uses Node's built-in `node:crypto` (scrypt).
 
 Each value object guarantees it is valid: constructors are private, and
 instances can only be created through validated static factories.
@@ -63,10 +63,11 @@ try {
 `"[REDACTED]"`), so logging a `Password` never leaks it. Use `toHash()` when
 you need the hash for persistence.
 
-### FirstName / LastName
+### FirstName / LastName / DisplayName
 
-Names are trimmed, must be non-blank, at most 100 characters, and contain no
-control or format characters.
+Names are trimmed, must be non-blank, and contain no control or format
+characters. `FirstName` and `LastName` are limited to 100 characters;
+`DisplayName` is limited to 50.
 
 ```ts
 import {
@@ -83,9 +84,12 @@ firstName.reveal(); // "Ada"
 firstName.toString(); // "Ada"
 firstName.length; // 3
 firstName.equals(FirstName.create("Ada")); // true
+
+const displayName = DisplayName.create("  Ada Lovelace  "); // "Ada Lovelace"
 ```
 
-Invalid input throws `InvalidFirstNameError` / `InvalidLastNameError`.
+Invalid input throws `InvalidFirstNameError`, `InvalidLastNameError`, or
+`InvalidDisplayNameError`.
 
 ## API
 
@@ -94,9 +98,10 @@ Invalid input throws `InvalidFirstNameError` / `InvalidLastNameError`.
 | `Password`   | `create(plaintext): Promise<Password>`, `fromHash(hash): Password` | `validate(plaintext): Promise<boolean>`, `equals(other)`, `toHash()`, `toString()`, `toJSON()` |
 | `FirstName`  | `create(value): FirstName`                                         | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `LastName`   | `create(value): LastName`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
+| `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
-`InvalidFirstNameError`, `InvalidLastNameError`.
+`InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`.
 
 ## Project structure
 
@@ -106,6 +111,7 @@ src/
   password.ts     Password + error classes
   first-name.ts   FirstName + error class
   last-name.ts    LastName + error class
+  display-name.ts DisplayName + error class
 test/
   value-objects.test.mjs  node:test suite against dist/
 .github/

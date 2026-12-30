@@ -5,8 +5,8 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, and `Password`. No runtime dependencies; Node built-ins
-only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, and `Password`. No runtime dependencies;
+Node built-ins only (`node:crypto`).
 
 ## Commands
 
@@ -33,6 +33,7 @@ src/
   password.ts    Password, InvalidPasswordError, InvalidPasswordHashError
   first-name.ts  FirstName, InvalidFirstNameError
   last-name.ts   LastName, InvalidLastNameError
+  display-name.ts DisplayName, InvalidDisplayNameError
 test/
   value-objects.test.mjs  node:test suite against dist/
 .github/
@@ -66,9 +67,10 @@ test/
   - `toHash()` exposes the hash for persistence. `toString()` and `toJSON()`
     redact it on purpose — do not change them to return the hash.
   - `equals()` compares hashes, not plaintexts (salted hashes differ per call).
-- **Name specifics**: input is trimmed before validation; blank, over 100
-  chars, or control/format characters are rejected. `reveal()`,
-  `toString()`, and `toJSON()` return the name.
+- **Name specifics**: input is trimmed before validation; blank, over the
+  limit (100 chars for `FirstName`/`LastName`, 50 for `DisplayName`), or
+  control/format characters are rejected. `reveal()`, `toString()`, and
+  `toJSON()` return the name.
 - **Public API**: every value object and error class must be re-exported from
   `src/index.ts`.
 - **Docs**: public classes and methods carry TSDoc (`@remarks`, `@param`,
