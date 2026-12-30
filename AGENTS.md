@@ -5,8 +5,8 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, and `Password`. No runtime dependencies;
-Node built-ins only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `Password`, `CreatedAt`, and
+`ModifiedAt`. No runtime dependencies; Node built-ins only (`node:crypto`).
 
 ## Commands
 
@@ -34,6 +34,8 @@ src/
   first-name.ts  FirstName, InvalidFirstNameError
   last-name.ts   LastName, InvalidLastNameError
   display-name.ts DisplayName, InvalidDisplayNameError
+  created-at.ts  CreatedAt, InvalidCreatedAtError
+  modified-at.ts ModifiedAt, InvalidModifiedAtError
 test/
   value-objects.test.mjs  node:test suite against dist/
 .github/
@@ -71,6 +73,12 @@ test/
   limit (100 chars for `FirstName`/`LastName`, 50 for `DisplayName`), or
   control/format characters are rejected. `reveal()`, `toString()`, and
   `toJSON()` return the name.
+- **Timestamp specifics**: `CreatedAt` and `ModifiedAt` accept a `Date`,
+  ISO-8601 string, or epoch milliseconds; reject invalid dates and timestamps
+  more than 5 minutes in the future. `ModifiedAt.create(value, notBefore?)`
+  also rejects timestamps earlier than the given `CreatedAt`. Values are
+  immutable — `reveal()` returns a defensive copy of the `Date`; `toString()`
+  and `toJSON()` return ISO-8601 strings. `now()` factories exist on both.
 - **Public API**: every value object and error class must be re-exported from
   `src/index.ts`.
 - **Docs**: public classes and methods carry TSDoc (`@remarks`, `@param`,

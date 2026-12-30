@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  CreatedAt,
   DisplayName,
   FirstName,
+  InvalidCreatedAtError,
   InvalidDisplayNameError,
   InvalidFirstNameError,
   InvalidLastNameError,
+  InvalidModifiedAtError,
   InvalidPasswordError,
   InvalidPasswordHashError,
   LastName,
+  ModifiedAt,
   Password,
 } from "../dist/index.js";
 
@@ -87,6 +91,96 @@ describe("Password", () => {
 
     assert.equal(String(password), "Password(********)");
     assert.equal(JSON.stringify({ password }), '{"password":"[REDACTED]"}');
+  });
+});
+
+describe("CreatedAt", () => {
+  it("accepts Date, ISO string, and epoch milliseconds", () => {
+    const iso = "2020-01-01T00:00:00.000Z";
+    const fromDate = CreatedAt.create(new Date(iso));
+    const fromString = CreatedAt.create(iso);
+    const fromEpoch = CreatedAt.create(Date.parse(iso));
+
+    assert.equal(fromDate.toString(), iso);
+    assert.equal(fromDate.equals(fromString), true);
+    assert.equal(fromDate.equals(fromEpoch), true);
+    assert.equal(JSON.stringify({ fromDate }), `{"fromDate":"${iso}"}`);
+  });
+
+  it("returns a defensive copy from reveal", () => {
+    const createdAt = CreatedAt.create("2020-01-01T00:00:00.000Z");
+    const date = createdAt.reveal();
+    date.setFullYear(1999);
+
+    assert.equal(createdAt.toString(), "2020-01-01T00:00:00.000Z");
+  });
+
+  it("creates the current time with now", () => {
+    const before = Date.now();
+    const createdAt = CreatedAt.now();
+
+    assert.ok(createdAt.reveal().getTime() >= before);
+    assert.ok(createdAt.reveal().getTime() <= Date.now());
+  });
+
+  it("rejects invalid and future timestamps", () => {
+    assert.throws(() => CreatedAt.create("not-a-date"), InvalidCreatedAtError);
+    assert.throws(() => CreatedAt.create(new Date(Number.NaN)), InvalidCreatedAtError);
+    assert.throws(
+      () => CreatedAt.create(Date.now() + 10 * 60 * 1000),
+      InvalidCreatedAtError,
+    );
+  });
+});
+
+describe("ModifiedAt", () => {
+  it("accepts valid timestamps and exposes them as ISO-8601", () => {
+    const iso = "2020-01-02T00:00:00.000Z";
+    const modifiedAt = ModifiedAt.create(iso);
+
+    assert.equal(modifiedAt.toString(), iso);
+    assert.equal(JSON.stringify({ modifiedAt }), `{"modifiedAt":"${iso}"}`);
+    assert.equal(modifiedAt.equals(ModifiedAt.create(new Date(iso))), true);
+  });
+
+  it("rejects timestamps before the creation time", () => {
+    const createdAt = CreatedAt.create("2020-01-02T00:00:00.000Z");
+
+    assert.throws(
+      () => ModifiedAt.create("2020-01-01T00:00:00.000Z", createdAt),
+      InvalidModifiedAtError,
+    );
+  });
+
+  it("accepts timestamps equal to or after the creation time", () => {
+    const createdAt = CreatedAt.create("2020-01-02T00:00:00.000Z");
+
+    assert.equal(
+      ModifiedAt.create("2020-01-02T00:00:00.000Z", createdAt).equals(
+        ModifiedAt.create(createdAt.reveal()),
+      ),
+      true,
+    );
+    assert.equal(
+      ModifiedAt.create("2020-01-03T00:00:00.000Z", createdAt).toString(),
+      "2020-01-03T00:00:00.000Z",
+    );
+  });
+
+  it("creates the current time with now", () => {
+    const createdAt = CreatedAt.create("2020-01-01T00:00:00.000Z");
+    const before = Date.now();
+    const modifiedAt = ModifiedAt.now(createdAt);
+
+    assert.ok(modifiedAt.reveal().getTime() >= before);
+  });
+
+  it("rejects invalid and future timestamps", () => {
+    assert.throws(() => ModifiedAt.create("nope"), InvalidModifiedAtError);
+    assert.throws(
+      () => ModifiedAt.create(Date.now() + 10 * 60 * 1000),
+      InvalidModifiedAtError,
+    );
   });
 });
 

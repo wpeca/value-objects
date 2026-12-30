@@ -1,8 +1,8 @@
 # identity-value-objects
 
 Small TypeScript package of domain value objects: `Password`, `FirstName`,
-`LastName`, and `DisplayName`. Zero runtime dependencies — password hashing
-uses Node's built-in `node:crypto` (scrypt).
+`LastName`, `DisplayName`, `CreatedAt`, and `ModifiedAt`. Zero runtime
+dependencies — password hashing uses Node's built-in `node:crypto` (scrypt).
 
 Each value object guarantees it is valid: constructors are private, and
 instances can only be created through validated static factories.
@@ -91,6 +91,34 @@ const displayName = DisplayName.create("  Ada Lovelace  "); // "Ada Lovelace"
 Invalid input throws `InvalidFirstNameError`, `InvalidLastNameError`, or
 `InvalidDisplayNameError`.
 
+### CreatedAt / ModifiedAt
+
+Timestamps accept a `Date`, an ISO-8601 string, or epoch milliseconds. They
+must be valid and must not be in the future (a 5-minute clock-skew tolerance
+is allowed). `ModifiedAt.create(value, createdAt)` additionally rejects
+timestamps earlier than the given `CreatedAt`.
+
+```ts
+import {
+  CreatedAt,
+  ModifiedAt,
+  InvalidCreatedAtError,
+  InvalidModifiedAtError,
+} from "identity-value-objects";
+
+const createdAt = CreatedAt.create("2020-01-01T00:00:00.000Z");
+const modifiedAt = ModifiedAt.create("2020-01-02T00:00:00.000Z", createdAt);
+
+createdAt.toString(); // "2020-01-01T00:00:00.000Z"
+createdAt.toJSON();   // same ISO-8601 string
+createdAt.reveal();   // a defensive copy of the underlying Date
+createdAt.equals(CreatedAt.create(createdAt.reveal())); // true
+```
+
+`reveal()` returns a new `Date` each call, so mutating it cannot change the
+value object. Invalid input throws `InvalidCreatedAtError` /
+`InvalidModifiedAtError`.
+
 ## API
 
 | Value object | Factory                                                            | Methods                                                                                        |
@@ -99,9 +127,12 @@ Invalid input throws `InvalidFirstNameError`, `InvalidLastNameError`, or
 | `FirstName`  | `create(value): FirstName`                                         | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `LastName`   | `create(value): LastName`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
+| `CreatedAt`  | `create(value): CreatedAt`, `now(): CreatedAt`                     | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
+| `ModifiedAt` | `create(value, notBefore?): ModifiedAt`, `now(notBefore?): ModifiedAt` | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                     |
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
-`InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`.
+`InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`,
+`InvalidCreatedAtError`, `InvalidModifiedAtError`.
 
 ## Project structure
 
@@ -112,6 +143,8 @@ src/
   first-name.ts   FirstName + error class
   last-name.ts    LastName + error class
   display-name.ts DisplayName + error class
+  created-at.ts   CreatedAt + error class
+  modified-at.ts  ModifiedAt + error class
 test/
   value-objects.test.mjs  node:test suite against dist/
 .github/
