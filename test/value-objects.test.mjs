@@ -12,9 +12,11 @@ import {
   InvalidModifiedAtError,
   InvalidPasswordError,
   InvalidPasswordHashError,
+  InvalidPhoneNumberError,
   LastName,
   ModifiedAt,
   Password,
+  PhoneNumber,
 } from "../dist/index.js";
 
 describe("Password", () => {
@@ -181,6 +183,28 @@ describe("ModifiedAt", () => {
       () => ModifiedAt.create(Date.now() + 10 * 60 * 1000),
       InvalidModifiedAtError,
     );
+  });
+});
+
+describe("PhoneNumber", () => {
+  it("normalizes formatted input to E.164", () => {
+    const phone = PhoneNumber.create("  +1 (415) 555-2671  ");
+
+    assert.equal(phone.reveal(), "+14155552671");
+    assert.equal(phone.toString(), "+14155552671");
+    assert.equal(JSON.stringify(phone), '"+14155552671"');
+    assert.equal(phone.length, 12);
+    assert.equal(phone.equals(PhoneNumber.create("+14155552671")), true);
+    assert.equal(phone.equals(PhoneNumber.create("+14155552672")), false);
+  });
+
+  it("rejects invalid phone numbers", () => {
+    assert.throws(() => PhoneNumber.create("   "), InvalidPhoneNumberError);
+    assert.throws(() => PhoneNumber.create("4155552671"), InvalidPhoneNumberError);
+    assert.throws(() => PhoneNumber.create("+0123456789"), InvalidPhoneNumberError);
+    assert.throws(() => PhoneNumber.create("+123456"), InvalidPhoneNumberError);
+    assert.throws(() => PhoneNumber.create("+1234567890123456"), InvalidPhoneNumberError);
+    assert.throws(() => PhoneNumber.create("+1 415 CALL NOW"), InvalidPhoneNumberError);
   });
 });
 

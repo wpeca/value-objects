@@ -5,8 +5,8 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, `Password`, `CreatedAt`, and
-`ModifiedAt`. No runtime dependencies; Node built-ins only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Password`, `CreatedAt`,
+and `ModifiedAt`. No runtime dependencies; Node built-ins only (`node:crypto`).
 
 ## Commands
 
@@ -34,6 +34,7 @@ src/
   first-name.ts  FirstName, InvalidFirstNameError
   last-name.ts   LastName, InvalidLastNameError
   display-name.ts DisplayName, InvalidDisplayNameError
+  phone-number.ts PhoneNumber, InvalidPhoneNumberError
   created-at.ts  CreatedAt, InvalidCreatedAtError
   modified-at.ts ModifiedAt, InvalidModifiedAtError
 test/
@@ -73,6 +74,10 @@ test/
   limit (100 chars for `FirstName`/`LastName`, 50 for `DisplayName`), or
   control/format characters are rejected. `reveal()`, `toString()`, and
   `toJSON()` return the name.
+- **PhoneNumber specifics**: input is trimmed and stripped of spaces,
+  hyphens, parentheses, and dots, then must match E.164
+  (`+[1-9]\d{6,14}`, 7–15 digits). `reveal()`, `toString()`, and `toJSON()`
+  return the normalized number.
 - **Timestamp specifics**: `CreatedAt` and `ModifiedAt` accept a `Date`,
   ISO-8601 string, or epoch milliseconds; reject invalid dates and timestamps
   more than 5 minutes in the future. `ModifiedAt.create(value, notBefore?)`
@@ -85,6 +90,25 @@ test/
   `@returns`, `@throws`, `@example`). Keep docs in sync with behavior.
 - **Error handling style**: narrow with `instanceof`, rethrow unknown errors.
 
+## Commit messages
+
+After finishing a change, always include a suggested git commit message in
+your response, even if the user did not explicitly ask for one. Use
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>: <short summary>
+
+- <what changed>
+- <why / notable details>
+```
+
+- Types: `feat` (new value object or capability), `fix`, `chore` (tooling,
+  config, renames), `docs`, `test`, `refactor`.
+- Keep the summary imperative and under ~72 characters.
+- List the user-visible changes as bullets, one per line.
+- Do not commit unless the user asks; just provide the message.
+
 ## Checklist for changes
 
 1. Implement or update the value object and its error class.
@@ -92,3 +116,4 @@ test/
 3. Add or update TSDoc.
 4. Add or update tests in `test/`.
 5. Run `pnpm typecheck` and `pnpm test`.
+6. Provide a suggested commit message in the response.

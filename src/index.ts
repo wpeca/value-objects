@@ -8,3 +8,4 @@ export {
   InvalidPasswordHashError,
   Password,
 } from "./password.js";
+export { InvalidPhoneNumberError, PhoneNumber } from "./phone-number.js";
