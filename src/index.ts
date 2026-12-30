@@ -1,6 +1,7 @@
 export { CreatedAt, InvalidCreatedAtError } from "./created-at.js";
 export { DisplayName, InvalidDisplayNameError } from "./display-name.js";
 export { FirstName, InvalidFirstNameError } from "./first-name.js";
+export { Identifier, InvalidIdentifierError } from "./identifier.js";
 export { InvalidLastNameError, LastName } from "./last-name.js";
 export { InvalidModifiedAtError, ModifiedAt } from "./modified-at.js";
 export {

@@ -1,9 +1,9 @@
 # value-objects
 
 Small TypeScript package of domain value objects: `Password`, `FirstName`,
-`LastName`, `DisplayName`, `PhoneNumber`, `CreatedAt`, and `ModifiedAt`. Zero
-runtime dependencies — password hashing uses Node's built-in `node:crypto`
-(scrypt).
+`LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `CreatedAt`, and
+`ModifiedAt`. Zero runtime dependencies — password hashing uses Node's
+built-in `node:crypto` (scrypt).
 
 Each value object guarantees it is valid: constructors are private, and
 instances can only be created through validated static factories.
@@ -114,6 +114,28 @@ phone.equals(PhoneNumber.create("+14155552671")); // true
 
 Invalid input throws `InvalidPhoneNumberError`.
 
+### Identifier
+
+`Identifier` holds a non-negative safe integer. It accepts a number or a
+decimal-digit string (useful for database rows) and normalizes it to a number.
+Zero is allowed; negatives, fractions, unsafe integers, and non-numeric values
+are rejected.
+
+```ts
+import {
+  Identifier,
+  InvalidIdentifierError,
+} from "value-objects";
+
+const id = Identifier.create("42");
+
+id.reveal();    // 42
+id.toString();  // "42"
+id.equals(Identifier.create(42)); // true
+```
+
+Invalid input throws `InvalidIdentifierError`.
+
 ### CreatedAt / ModifiedAt
 
 Timestamps accept a `Date`, an ISO-8601 string, or epoch milliseconds. They
@@ -151,12 +173,14 @@ value object. Invalid input throws `InvalidCreatedAtError` /
 | `LastName`   | `create(value): LastName`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `PhoneNumber` | `create(value): PhoneNumber`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
+| `Identifier` | `create(value): Identifier`                                        | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
 | `CreatedAt`  | `create(value): CreatedAt`, `now(): CreatedAt`                     | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
 | `ModifiedAt` | `create(value, notBefore?): ModifiedAt`, `now(notBefore?): ModifiedAt` | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                     |
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
 `InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`,
-`InvalidPhoneNumberError`, `InvalidCreatedAtError`, `InvalidModifiedAtError`.
+`InvalidPhoneNumberError`, `InvalidIdentifierError`, `InvalidCreatedAtError`,
+`InvalidModifiedAtError`.
 
 ## Project structure
 
@@ -168,6 +192,7 @@ src/
   last-name.ts    LastName + error class
   display-name.ts DisplayName + error class
   phone-number.ts PhoneNumber + error class
+  identifier.ts   Identifier + error class
   created-at.ts   CreatedAt + error class
   modified-at.ts  ModifiedAt + error class
 test/

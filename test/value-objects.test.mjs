@@ -5,9 +5,11 @@ import {
   CreatedAt,
   DisplayName,
   FirstName,
+  Identifier,
   InvalidCreatedAtError,
   InvalidDisplayNameError,
   InvalidFirstNameError,
+  InvalidIdentifierError,
   InvalidLastNameError,
   InvalidModifiedAtError,
   InvalidPasswordError,
@@ -205,6 +207,33 @@ describe("PhoneNumber", () => {
     assert.throws(() => PhoneNumber.create("+123456"), InvalidPhoneNumberError);
     assert.throws(() => PhoneNumber.create("+1234567890123456"), InvalidPhoneNumberError);
     assert.throws(() => PhoneNumber.create("+1 415 CALL NOW"), InvalidPhoneNumberError);
+  });
+});
+
+describe("Identifier", () => {
+  it("accepts non-negative integers and numeric strings", () => {
+    const fromNumber = Identifier.create(42);
+    const fromString = Identifier.create(" 42 ");
+    const zero = Identifier.create(0);
+
+    assert.equal(fromNumber.reveal(), 42);
+    assert.equal(fromNumber.toString(), "42");
+    assert.equal(JSON.stringify({ fromNumber }), '{"fromNumber":42}');
+    assert.equal(fromNumber.equals(fromString), true);
+    assert.equal(fromNumber.equals(Identifier.create(43)), false);
+    assert.equal(zero.reveal(), 0);
+  });
+
+  it("rejects negative, non-integer, and non-numeric values", () => {
+    assert.throws(() => Identifier.create(-1), InvalidIdentifierError);
+    assert.throws(() => Identifier.create("-1"), InvalidIdentifierError);
+    assert.throws(() => Identifier.create(1.5), InvalidIdentifierError);
+    assert.throws(() => Identifier.create("1.5"), InvalidIdentifierError);
+    assert.throws(() => Identifier.create("abc"), InvalidIdentifierError);
+    assert.throws(() => Identifier.create(""), InvalidIdentifierError);
+    assert.throws(() => Identifier.create(Number.NaN), InvalidIdentifierError);
+    assert.throws(() => Identifier.create(Number.POSITIVE_INFINITY), InvalidIdentifierError);
+    assert.throws(() => Identifier.create(Number.MAX_SAFE_INTEGER + 1), InvalidIdentifierError);
   });
 });
 

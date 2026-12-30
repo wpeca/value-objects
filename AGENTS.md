@@ -5,8 +5,9 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Password`, `CreatedAt`,
-and `ModifiedAt`. No runtime dependencies; Node built-ins only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Password`,
+`CreatedAt`, and `ModifiedAt`. No runtime dependencies; Node built-ins only
+(`node:crypto`).
 
 ## Commands
 
@@ -35,6 +36,7 @@ src/
   last-name.ts   LastName, InvalidLastNameError
   display-name.ts DisplayName, InvalidDisplayNameError
   phone-number.ts PhoneNumber, InvalidPhoneNumberError
+  identifier.ts  Identifier, InvalidIdentifierError
   created-at.ts  CreatedAt, InvalidCreatedAtError
   modified-at.ts ModifiedAt, InvalidModifiedAtError
 test/
@@ -78,6 +80,10 @@ test/
   hyphens, parentheses, and dots, then must match E.164
   (`+[1-9]\d{6,14}`, 7–15 digits). `reveal()`, `toString()`, and `toJSON()`
   return the normalized number.
+- **Identifier specifics**: accepts a number or decimal-digit string;
+  stores a non-negative safe integer (zero allowed). Rejects negatives,
+  fractions, unsafe integers, and non-numeric strings. `reveal()` and
+  `toJSON()` return the number; `toString()` returns the decimal string.
 - **Timestamp specifics**: `CreatedAt` and `ModifiedAt` accept a `Date`,
   ISO-8601 string, or epoch milliseconds; reject invalid dates and timestamps
   more than 5 minutes in the future. `ModifiedAt.create(value, notBefore?)`
