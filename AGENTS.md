@@ -5,9 +5,9 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Password`,
-`CreatedAt`, and `ModifiedAt`. No runtime dependencies; Node built-ins only
-(`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Currency`,
+`Password`, `CreatedAt`, and `ModifiedAt`. No runtime dependencies; Node
+built-ins only (`node:crypto`).
 
 ## Commands
 
@@ -37,6 +37,7 @@ src/
   display-name.ts DisplayName, InvalidDisplayNameError
   phone-number.ts PhoneNumber, InvalidPhoneNumberError
   identifier.ts  Identifier, InvalidIdentifierError
+  currency.ts    Currency, InvalidCurrencyError
   created-at.ts  CreatedAt, InvalidCreatedAtError
   modified-at.ts ModifiedAt, InvalidModifiedAtError
 test/
@@ -84,6 +85,11 @@ test/
   stores a non-negative safe integer (zero allowed). Rejects negatives,
   fractions, unsafe integers, and non-numeric strings. `reveal()` and
   `toJSON()` return the number; `toString()` returns the decimal string.
+- **Currency specifics**: input is trimmed and must be an active ISO 4217
+  three-letter code (including fund, precious-metal, `XTS`, and `XXX` special
+  codes); it is normalized to uppercase and unknown codes are rejected.
+  `length` is always 3; `reveal()`, `toString()`, and `toJSON()` return the
+  uppercase code.
 - **Timestamp specifics**: `CreatedAt` and `ModifiedAt` accept a `Date`,
   ISO-8601 string, or epoch milliseconds; reject invalid dates and timestamps
   more than 5 minutes in the future. `ModifiedAt.create(value, notBefore?)`

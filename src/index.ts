@@ -1,4 +1,5 @@
 export { CreatedAt, InvalidCreatedAtError } from "./created-at.js";
+export { Currency, InvalidCurrencyError } from "./currency.js";
 export { DisplayName, InvalidDisplayNameError } from "./display-name.js";
 export { FirstName, InvalidFirstNameError } from "./first-name.js";
 export { Identifier, InvalidIdentifierError } from "./identifier.js";

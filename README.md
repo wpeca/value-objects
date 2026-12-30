@@ -1,9 +1,9 @@
 # value-objects
 
 Small TypeScript package of domain value objects: `Password`, `FirstName`,
-`LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `CreatedAt`, and
-`ModifiedAt`. Zero runtime dependencies — password hashing uses Node's
-built-in `node:crypto` (scrypt).
+`LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Currency`,
+`CreatedAt`, and `ModifiedAt`. Zero runtime dependencies — password hashing
+uses Node's built-in `node:crypto` (scrypt).
 
 Each value object guarantees it is valid: constructors are private, and
 instances can only be created through validated static factories.
@@ -136,6 +136,29 @@ id.equals(Identifier.create(42)); // true
 
 Invalid input throws `InvalidIdentifierError`.
 
+### Currency
+
+`Currency` holds an active ISO 4217 currency code. Input is trimmed and
+normalized to uppercase; blank, malformed, and unsupported codes are rejected.
+The full ISO 4217 list is supported, including fund, precious-metal, testing
+(`XTS`), and no-currency (`XXX`) codes.
+
+```ts
+import {
+  Currency,
+  InvalidCurrencyError,
+} from "value-objects";
+
+const currency = Currency.create(" usd ");
+
+currency.reveal();   // "USD"
+currency.toString(); // "USD"
+currency.length;     // 3
+currency.equals(Currency.create("USD")); // true
+```
+
+Invalid input throws `InvalidCurrencyError`.
+
 ### CreatedAt / ModifiedAt
 
 Timestamps accept a `Date`, an ISO-8601 string, or epoch milliseconds. They
@@ -174,13 +197,14 @@ value object. Invalid input throws `InvalidCreatedAtError` /
 | `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `PhoneNumber` | `create(value): PhoneNumber`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `Identifier` | `create(value): Identifier`                                        | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
+| `Currency`   | `create(value): Currency`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `CreatedAt`  | `create(value): CreatedAt`, `now(): CreatedAt`                     | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
 | `ModifiedAt` | `create(value, notBefore?): ModifiedAt`, `now(notBefore?): ModifiedAt` | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                     |
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
 `InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`,
-`InvalidPhoneNumberError`, `InvalidIdentifierError`, `InvalidCreatedAtError`,
-`InvalidModifiedAtError`.
+`InvalidPhoneNumberError`, `InvalidIdentifierError`, `InvalidCurrencyError`,
+`InvalidCreatedAtError`, `InvalidModifiedAtError`.
 
 ## Project structure
 
@@ -193,6 +217,7 @@ src/
   display-name.ts DisplayName + error class
   phone-number.ts PhoneNumber + error class
   identifier.ts   Identifier + error class
+  currency.ts     Currency + error class
   created-at.ts   CreatedAt + error class
   modified-at.ts  ModifiedAt + error class
 test/

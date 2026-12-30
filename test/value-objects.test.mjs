@@ -3,10 +3,12 @@ import { describe, it } from "node:test";
 
 import {
   CreatedAt,
+  Currency,
   DisplayName,
   FirstName,
   Identifier,
   InvalidCreatedAtError,
+  InvalidCurrencyError,
   InvalidDisplayNameError,
   InvalidFirstNameError,
   InvalidIdentifierError,
@@ -234,6 +236,48 @@ describe("Identifier", () => {
     assert.throws(() => Identifier.create(Number.NaN), InvalidIdentifierError);
     assert.throws(() => Identifier.create(Number.POSITIVE_INFINITY), InvalidIdentifierError);
     assert.throws(() => Identifier.create(Number.MAX_SAFE_INTEGER + 1), InvalidIdentifierError);
+  });
+});
+
+describe("Currency", () => {
+  it("normalizes ISO 4217 codes to uppercase", () => {
+    const currency = Currency.create("  usd  ");
+
+    assert.equal(currency.reveal(), "USD");
+    assert.equal(currency.toString(), "USD");
+    assert.equal(JSON.stringify(currency), '"USD"');
+    assert.equal(JSON.stringify({ currency }), '{"currency":"USD"}');
+    assert.equal(currency.length, 3);
+    assert.equal(currency.equals(Currency.create("USD")), true);
+    assert.equal(currency.equals(Currency.create("eur")), false);
+  });
+
+  it("accepts ISO 4217 fund, metal, and special codes", () => {
+    for (const code of [
+      "EUR",
+      "JPY",
+      "XAD",
+      "XAU",
+      "XDR",
+      "XTS",
+      "XXX",
+      "ZWG",
+    ]) {
+      assert.equal(Currency.create(code).reveal(), code);
+    }
+  });
+
+  it("rejects malformed and unsupported currency codes", () => {
+    assert.throws(() => Currency.create(""), InvalidCurrencyError);
+    assert.throws(() => Currency.create("   "), InvalidCurrencyError);
+    assert.throws(() => Currency.create("US"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("USDT"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("US1"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("US$"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("U S D"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("U\nSD"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("ABC"), InvalidCurrencyError);
+    assert.throws(() => Currency.create("BTC"), InvalidCurrencyError);
   });
 });
 
