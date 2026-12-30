@@ -37,7 +37,8 @@ export class DisplayName {
    *
    * @param value - The display name to validate.
    * @returns The validated display name value object.
-   * @throws {@link InvalidDisplayNameError} If the display name violates the policy.
+   * @throws {@link InvalidDisplayNameError} If the display name violates the
+   * policy.
    *
    * @example
    * ```ts
@@ -78,6 +79,8 @@ export class DisplayName {
 
   /**
    * The length of the display name in characters.
+   *
+   * @returns The number of characters in the trimmed display name.
    */
   get length(): number {
     return this.raw.length;

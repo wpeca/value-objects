@@ -11,3 +11,4 @@ export {
   Password,
 } from "./password.js";
 export { InvalidPhoneNumberError, PhoneNumber } from "./phone-number.js";
+export { InvalidUsernameError, Username } from "./username.js";

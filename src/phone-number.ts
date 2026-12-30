@@ -40,7 +40,8 @@ export class PhoneNumber {
    *
    * @param value - The phone number to validate.
    * @returns The validated phone number value object.
-   * @throws {@link InvalidPhoneNumberError} If the phone number violates the policy.
+   * @throws {@link InvalidPhoneNumberError} If the phone number violates the
+   * policy.
    *
    * @example
    * ```ts
@@ -75,6 +76,8 @@ export class PhoneNumber {
 
   /**
    * The length of the normalized phone number in characters.
+   *
+   * @returns The number of characters in the E.164 phone number.
    */
   get length(): number {
     return this.raw.length;

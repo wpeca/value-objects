@@ -5,9 +5,9 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Currency`,
-`Password`, `CreatedAt`, and `ModifiedAt`. No runtime dependencies; Node
-built-ins only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `Username`, `PhoneNumber`, `Identifier`,
+`Currency`, `Password`, `CreatedAt`, and `ModifiedAt`. No runtime dependencies;
+Node built-ins only (`node:crypto`).
 
 ## Commands
 
@@ -35,6 +35,7 @@ src/
   first-name.ts  FirstName, InvalidFirstNameError
   last-name.ts   LastName, InvalidLastNameError
   display-name.ts DisplayName, InvalidDisplayNameError
+  username.ts    Username, InvalidUsernameError
   phone-number.ts PhoneNumber, InvalidPhoneNumberError
   identifier.ts  Identifier, InvalidIdentifierError
   currency.ts    Currency, InvalidCurrencyError
@@ -77,6 +78,11 @@ test/
   limit (100 chars for `FirstName`/`LastName`, 50 for `DisplayName`), or
   control/format characters are rejected. `reveal()`, `toString()`, and
   `toJSON()` return the name.
+- **Username specifics**: input is trimmed and lowercased, then must be 3–30
+  characters long and match `[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?` (letters,
+  digits, dots, hyphens, underscores; alphanumeric at both ends). Internal
+  whitespace and non-ASCII characters are rejected. `reveal()`, `toString()`,
+  and `toJSON()` return the lowercase username.
 - **PhoneNumber specifics**: input is trimmed and stripped of spaces,
   hyphens, parentheses, and dots, then must match E.164
   (`+[1-9]\d{6,14}`, 7–15 digits). `reveal()`, `toString()`, and `toJSON()`

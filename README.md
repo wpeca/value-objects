@@ -1,7 +1,7 @@
 # value-objects
 
 Small TypeScript package of domain value objects: `Password`, `FirstName`,
-`LastName`, `DisplayName`, `PhoneNumber`, `Identifier`, `Currency`,
+`LastName`, `DisplayName`, `Username`, `PhoneNumber`, `Identifier`, `Currency`,
 `CreatedAt`, and `ModifiedAt`. Zero runtime dependencies — password hashing
 uses Node's built-in `node:crypto` (scrypt).
 
@@ -91,6 +91,29 @@ const displayName = DisplayName.create("  Ada Lovelace  "); // "Ada Lovelace"
 
 Invalid input throws `InvalidFirstNameError`, `InvalidLastNameError`, or
 `InvalidDisplayNameError`.
+
+### Username
+
+Usernames are trimmed and normalized to lowercase, so they compare
+case-insensitively. They must be 3–30 characters long, contain only ASCII
+letters, digits, dots, hyphens, and underscores, and start and end with a
+letter or digit.
+
+```ts
+import {
+  Username,
+  InvalidUsernameError,
+} from "value-objects";
+
+const username = Username.create("  Ada_Lovelace  ");
+
+username.reveal();   // "ada_lovelace"
+username.toString(); // "ada_lovelace"
+username.length;     // 12
+username.equals(Username.create("ADA_LOVELACE")); // true
+```
+
+Invalid input throws `InvalidUsernameError`.
 
 ### PhoneNumber
 
@@ -195,6 +218,7 @@ value object. Invalid input throws `InvalidCreatedAtError` /
 | `FirstName`  | `create(value): FirstName`                                         | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `LastName`   | `create(value): LastName`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
+| `Username`   | `create(value): Username`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `PhoneNumber` | `create(value): PhoneNumber`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
 | `Identifier` | `create(value): Identifier`                                        | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
 | `Currency`   | `create(value): Currency`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
@@ -203,8 +227,8 @@ value object. Invalid input throws `InvalidCreatedAtError` /
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
 `InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`,
-`InvalidPhoneNumberError`, `InvalidIdentifierError`, `InvalidCurrencyError`,
-`InvalidCreatedAtError`, `InvalidModifiedAtError`.
+`InvalidUsernameError`, `InvalidPhoneNumberError`, `InvalidIdentifierError`,
+`InvalidCurrencyError`, `InvalidCreatedAtError`, `InvalidModifiedAtError`.
 
 ## Project structure
 
@@ -215,6 +239,7 @@ src/
   first-name.ts   FirstName + error class
   last-name.ts    LastName + error class
   display-name.ts DisplayName + error class
+  username.ts     Username + error class
   phone-number.ts PhoneNumber + error class
   identifier.ts   Identifier + error class
   currency.ts     Currency + error class
@@ -222,8 +247,6 @@ src/
   modified-at.ts  ModifiedAt + error class
 test/
   value-objects.test.mjs  node:test suite against dist/
-.github/
-  workflows/ci.yml        typecheck + test on push to main and pull requests
 ```
 
 See `AGENTS.md` for conventions when adding new value objects.

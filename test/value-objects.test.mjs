@@ -17,10 +17,12 @@ import {
   InvalidPasswordError,
   InvalidPasswordHashError,
   InvalidPhoneNumberError,
+  InvalidUsernameError,
   LastName,
   ModifiedAt,
   Password,
   PhoneNumber,
+  Username,
 } from "../dist/index.js";
 
 describe("Password", () => {
@@ -344,5 +346,59 @@ describe("LastName", () => {
       () => LastName.create("Love\u0000lace"),
       InvalidLastNameError,
     );
+  });
+});
+
+describe("Username", () => {
+  it("trims, lowercases, and exposes the username", () => {
+    const username = Username.create("  Ada.Lovelace_1  ");
+
+    assert.equal(username.reveal(), "ada.lovelace_1");
+    assert.equal(username.toString(), "ada.lovelace_1");
+    assert.equal(JSON.stringify(username), '"ada.lovelace_1"');
+    assert.equal(username.length, 14);
+    assert.equal(username.equals(Username.create("ADA.LOVELACE_1")), true);
+    assert.equal(username.equals(Username.create("grace.hopper")), false);
+  });
+
+  it("accepts letters, numbers, dots, hyphens, and underscores", () => {
+    for (const value of [
+      "ada",
+      "user123",
+      "ada_lovelace",
+      "ada-lovelace",
+      "ada.lovelace",
+      "123user",
+      "a".repeat(30),
+    ]) {
+      assert.equal(Username.create(value).reveal(), value);
+    }
+  });
+
+  it("rejects invalid usernames", () => {
+    assert.throws(() => Username.create(""), InvalidUsernameError);
+    assert.throws(() => Username.create("   "), InvalidUsernameError);
+    assert.throws(() => Username.create("ab"), InvalidUsernameError);
+    assert.throws(() => Username.create(" a "), InvalidUsernameError);
+    assert.throws(
+      () => Username.create("a".repeat(31)),
+      InvalidUsernameError,
+    );
+    assert.throws(
+      () => Username.create("ada lovelace"),
+      InvalidUsernameError,
+    );
+    assert.throws(() => Username.create("ada!"), InvalidUsernameError);
+    assert.throws(
+      () => Username.create("ada@example.com"),
+      InvalidUsernameError,
+    );
+    assert.throws(() => Username.create("josé"), InvalidUsernameError);
+    assert.throws(() => Username.create("_ada"), InvalidUsernameError);
+    assert.throws(() => Username.create("ada_"), InvalidUsernameError);
+    assert.throws(() => Username.create("-ada"), InvalidUsernameError);
+    assert.throws(() => Username.create("ada."), InvalidUsernameError);
+    assert.throws(() => Username.create("___"), InvalidUsernameError);
+    assert.throws(() => Username.create("ada\nlovelace"), InvalidUsernameError);
   });
 });

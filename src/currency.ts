@@ -100,6 +100,8 @@ export class Currency {
 
   /**
    * The length of the ISO 4217 currency code in characters, always 3.
+   *
+   * @returns Always `3`.
    */
   get length(): number {
     return this.code.length;
