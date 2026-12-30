@@ -1,4 +1,4 @@
-# identity-value-objects
+# value-objects
 
 Small TypeScript package of domain value objects: `Password`, `FirstName`,
 `LastName`, `DisplayName`, `CreatedAt`, and `ModifiedAt`. Zero runtime
@@ -33,7 +33,7 @@ import {
   Password,
   InvalidPasswordError,
   InvalidPasswordHashError,
-} from "identity-value-objects";
+} from "value-objects";
 
 // Sign-up: validate policy and hash
 const password = await Password.create("s3cret-pass"); // 8–128 chars, non-blank
@@ -75,7 +75,7 @@ import {
   LastName,
   InvalidFirstNameError,
   InvalidLastNameError,
-} from "identity-value-objects";
+} from "value-objects";
 
 const firstName = FirstName.create("  Ada  "); // "Ada"
 const lastName = LastName.create("Lovelace");
@@ -104,7 +104,7 @@ import {
   ModifiedAt,
   InvalidCreatedAtError,
   InvalidModifiedAtError,
-} from "identity-value-objects";
+} from "value-objects";
 
 const createdAt = CreatedAt.create("2020-01-01T00:00:00.000Z");
 const modifiedAt = ModifiedAt.create("2020-01-02T00:00:00.000Z", createdAt);
