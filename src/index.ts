@@ -8,10 +8,7 @@ export { Identifier, InvalidIdentifierError } from "./identifier.js";
 export { InvalidLastNameError, LastName } from "./last-name.js";
 export { InvalidLocaleError, Locale } from "./locale.js";
 export { InvalidModifiedAtError, ModifiedAt } from "./modified-at.js";
-export {
-  InvalidMoneyAmountError,
-  MoneyAmount,
-} from "./money-amount.js";
+export { InvalidMoneyAmountError, MoneyAmount } from "./money-amount.js";
 export {
   InvalidPasswordError,
   InvalidPasswordHashError,

@@ -101,16 +101,13 @@ letters, digits, dots, hyphens, and underscores, and start and end with a
 letter or digit.
 
 ```ts
-import {
-  Username,
-  InvalidUsernameError,
-} from "value-objects";
+import { Username, InvalidUsernameError } from "value-objects";
 
 const username = Username.create("  Ada_Lovelace  ");
 
-username.reveal();   // "ada_lovelace"
+username.reveal(); // "ada_lovelace"
 username.toString(); // "ada_lovelace"
-username.length;     // 12
+username.length; // 12
 username.equals(Username.create("ADA_LOVELACE")); // true
 ```
 
@@ -123,16 +120,13 @@ Slugs are trimmed and normalized to lowercase. They must be non-blank, at most
 single hyphens; leading, trailing, and consecutive hyphens are rejected.
 
 ```ts
-import {
-  Slug,
-  InvalidSlugError,
-} from "value-objects";
+import { Slug, InvalidSlugError } from "value-objects";
 
 const slug = Slug.create("  Hello-World  ");
 
-slug.reveal();   // "hello-world"
+slug.reveal(); // "hello-world"
 slug.toString(); // "hello-world"
-slug.length;     // 11
+slug.length; // 11
 slug.equals(Slug.create("HELLO-WORLD")); // true
 ```
 
@@ -145,16 +139,13 @@ and dots are stripped; the number must start with `+`, a non-zero country
 code, and contain 7 to 15 digits in total.
 
 ```ts
-import {
-  PhoneNumber,
-  InvalidPhoneNumberError,
-} from "value-objects";
+import { PhoneNumber, InvalidPhoneNumberError } from "value-objects";
 
 const phone = PhoneNumber.create("  +1 (415) 555-2671  ");
 
-phone.reveal();   // "+14155552671"
+phone.reveal(); // "+14155552671"
 phone.toString(); // "+14155552671"
-phone.length;     // 12
+phone.length; // 12
 phone.equals(PhoneNumber.create("+14155552671")); // true
 ```
 
@@ -168,15 +159,12 @@ Zero is allowed; negatives, fractions, unsafe integers, and non-numeric values
 are rejected.
 
 ```ts
-import {
-  Identifier,
-  InvalidIdentifierError,
-} from "value-objects";
+import { Identifier, InvalidIdentifierError } from "value-objects";
 
 const id = Identifier.create("42");
 
-id.reveal();    // 42
-id.toString();  // "42"
+id.reveal(); // 42
+id.toString(); // "42"
 id.equals(Identifier.create(42)); // true
 ```
 
@@ -190,16 +178,13 @@ The full ISO 4217 list is supported, including fund, precious-metal, testing
 (`XTS`), and no-currency (`XXX`) codes.
 
 ```ts
-import {
-  Currency,
-  InvalidCurrencyError,
-} from "value-objects";
+import { Currency, InvalidCurrencyError } from "value-objects";
 
 const currency = Currency.create(" usd ");
 
-currency.reveal();   // "USD"
+currency.reveal(); // "USD"
 currency.toString(); // "USD"
-currency.length;     // 3
+currency.length; // 3
 currency.equals(Currency.create("USD")); // true
 ```
 
@@ -216,23 +201,20 @@ zeros. Currencies without decimal minor units, such as `XAU` and `XXX`, are not
 supported.
 
 ```ts
-import {
-  Currency,
-  MoneyAmount,
-} from "value-objects";
+import { Currency, MoneyAmount } from "value-objects";
 
 const price = MoneyAmount.create("19.99", "USD");
 
-price.amount;            // 19.99
-price.minorUnits;        // 1999
+price.amount; // 19.99
+price.minorUnits; // 1999
 price.currency.reveal(); // "USD"
-price.toString();        // "19.99 USD"
-JSON.stringify(price);   // {"amount":19.99,"currency":"USD"}
+price.toString(); // "19.99 USD"
+JSON.stringify(price); // {"amount":19.99,"currency":"USD"}
 
 const fee = MoneyAmount.create("2.50", Currency.create("USD"));
-price.add(fee).toString();      // "22.49 USD"
+price.add(fee).toString(); // "22.49 USD"
 price.subtract(fee).toString(); // "17.49 USD"
-price.multiply(2).toString();   // "39.98 USD"
+price.multiply(2).toString(); // "39.98 USD"
 ```
 
 `add()` and `subtract()` require the same currency. Invalid amounts, unsupported
@@ -247,16 +229,13 @@ Input is trimmed and normalized to uppercase; malformed and unassigned codes
 (such as `UK` or `XK`) are rejected.
 
 ```ts
-import {
-  CountryCode,
-  InvalidCountryCodeError,
-} from "value-objects";
+import { CountryCode, InvalidCountryCodeError } from "value-objects";
 
 const country = CountryCode.create(" us ");
 
-country.reveal();   // "US"
+country.reveal(); // "US"
 country.toString(); // "US"
-country.length;     // 2
+country.length; // 2
 country.equals(CountryCode.create("US")); // true
 ```
 
@@ -270,14 +249,11 @@ parsed with the built-in `URL` parser: scheme and host are lowercased, default
 ports are removed, and paths and queries are percent-encoded where necessary.
 
 ```ts
-import {
-  WebsiteUrl,
-  InvalidWebsiteUrlError,
-} from "value-objects";
+import { WebsiteUrl, InvalidWebsiteUrlError } from "value-objects";
 
 const website = WebsiteUrl.create(" HTTPS://Example.COM:443/docs ");
 
-website.reveal();   // "https://example.com/docs"
+website.reveal(); // "https://example.com/docs"
 website.toString(); // "https://example.com/docs"
 website.equals(WebsiteUrl.create("https://example.com/docs")); // true
 ```
@@ -291,18 +267,15 @@ canonicalized with `Intl.getCanonicalLocales`; blank values, malformed tags,
 and comma-separated lists of tags are rejected.
 
 ```ts
-import {
-  Locale,
-  InvalidLocaleError,
-} from "value-objects";
+import { Locale, InvalidLocaleError } from "value-objects";
 
 const locale = Locale.create(" pt-br ");
 
-locale.reveal();   // "pt-BR"
+locale.reveal(); // "pt-BR"
 locale.toString(); // "pt-BR"
-locale.length;     // 5
+locale.length; // 5
 locale.equals(Locale.create("PT-BR")); // true
-Locale.create("zh-hant-tw").reveal();  // "zh-Hant-TW"
+Locale.create("zh-hant-tw").reveal(); // "zh-Hant-TW"
 ```
 
 Invalid input throws `InvalidLocaleError`.
@@ -315,16 +288,13 @@ calendar date) or a strict `YYYY-MM-DD` string; timestamps with a time component
 are rejected. Future dates are compared with the current UTC date.
 
 ```ts
-import {
-  DateOfBirth,
-  InvalidDateOfBirthError,
-} from "value-objects";
+import { DateOfBirth, InvalidDateOfBirthError } from "value-objects";
 
 const dateOfBirth = DateOfBirth.create(" 1990-01-31 ");
 
 dateOfBirth.toString(); // "1990-01-31"
-dateOfBirth.toJSON();   // "1990-01-31"
-dateOfBirth.reveal();   // defensive copy of 1990-01-31T00:00:00.000Z
+dateOfBirth.toJSON(); // "1990-01-31"
+dateOfBirth.reveal(); // defensive copy of 1990-01-31T00:00:00.000Z
 dateOfBirth.equals(DateOfBirth.create(new Date("1990-01-31T15:45:00.000Z"))); // true
 ```
 
@@ -349,8 +319,8 @@ const createdAt = CreatedAt.create("2020-01-01T00:00:00.000Z");
 const modifiedAt = ModifiedAt.create("2020-01-02T00:00:00.000Z", createdAt);
 
 createdAt.toString(); // "2020-01-01T00:00:00.000Z"
-createdAt.toJSON();   // same ISO-8601 string
-createdAt.reveal();   // a defensive copy of the underlying Date
+createdAt.toJSON(); // same ISO-8601 string
+createdAt.reveal(); // a defensive copy of the underlying Date
 createdAt.equals(CreatedAt.create(createdAt.reveal())); // true
 ```
 
@@ -360,24 +330,24 @@ value object. Invalid input throws `InvalidCreatedAtError` /
 
 ## API
 
-| Value object | Factory                                                            | Methods                                                                                        |
-| ------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `Password`   | `create(plaintext): Promise<Password>`, `fromHash(hash): Password` | `validate(plaintext): Promise<boolean>`, `equals(other)`, `toHash()`, `toString()`, `toJSON()` |
-| `FirstName`  | `create(value): FirstName`                                         | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `LastName`   | `create(value): LastName`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `DisplayName` | `create(value): DisplayName`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `Username`   | `create(value): Username`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `Slug`       | `create(value): Slug`                                              | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `PhoneNumber` | `create(value): PhoneNumber`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `Identifier` | `create(value): Identifier`                                        | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
-| `Currency`   | `create(value): Currency`                                          | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `MoneyAmount` | `create(amount, currency): MoneyAmount`                           | `amount`, `minorUnits`, `currency`, `equals(other)`, `add(other)`, `subtract(other)`, `multiply(factor)`, `reveal()`, `toString()`, `toJSON()` |
-| `CountryCode` | `create(value): CountryCode`                                      | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `WebsiteUrl` | `create(value): WebsiteUrl`                                        | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `Locale`     | `create(value): Locale`                                            | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                |
-| `DateOfBirth` | `create(value): DateOfBirth`                                      | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
-| `CreatedAt`  | `create(value): CreatedAt`, `now(): CreatedAt`                     | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                          |
-| `ModifiedAt` | `create(value, notBefore?): ModifiedAt`, `now(notBefore?): ModifiedAt` | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                     |
+| Value object  | Factory                                                                | Methods                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Password`    | `create(plaintext): Promise<Password>`, `fromHash(hash): Password`     | `validate(plaintext): Promise<boolean>`, `equals(other)`, `toHash()`, `toString()`, `toJSON()`                                                 |
+| `FirstName`   | `create(value): FirstName`                                             | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `LastName`    | `create(value): LastName`                                              | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `DisplayName` | `create(value): DisplayName`                                           | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `Username`    | `create(value): Username`                                              | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `Slug`        | `create(value): Slug`                                                  | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `PhoneNumber` | `create(value): PhoneNumber`                                           | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `Identifier`  | `create(value): Identifier`                                            | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                                                                          |
+| `Currency`    | `create(value): Currency`                                              | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `MoneyAmount` | `create(amount, currency): MoneyAmount`                                | `amount`, `minorUnits`, `currency`, `equals(other)`, `add(other)`, `subtract(other)`, `multiply(factor)`, `reveal()`, `toString()`, `toJSON()` |
+| `CountryCode` | `create(value): CountryCode`                                           | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `WebsiteUrl`  | `create(value): WebsiteUrl`                                            | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `Locale`      | `create(value): Locale`                                                | `equals(other)`, `length`, `reveal()`, `toString()`, `toJSON()`                                                                                |
+| `DateOfBirth` | `create(value): DateOfBirth`                                           | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                                                                          |
+| `CreatedAt`   | `create(value): CreatedAt`, `now(): CreatedAt`                         | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                                                                          |
+| `ModifiedAt`  | `create(value, notBefore?): ModifiedAt`, `now(notBefore?): ModifiedAt` | `equals(other)`, `reveal()`, `toString()`, `toJSON()`                                                                                          |
 
 Exported errors: `InvalidPasswordError`, `InvalidPasswordHashError`,
 `InvalidFirstNameError`, `InvalidLastNameError`, `InvalidDisplayNameError`,

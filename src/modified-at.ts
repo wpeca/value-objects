@@ -51,8 +51,12 @@ export class ModifiedAt {
    * const modifiedAt = ModifiedAt.create(new Date(), createdAt);
    * ```
    */
-  static create(value: Date | string | number, notBefore?: CreatedAt): ModifiedAt {
-    const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  static create(
+    value: Date | string | number,
+    notBefore?: CreatedAt,
+  ): ModifiedAt {
+    const date =
+      value instanceof Date ? new Date(value.getTime()) : new Date(value);
 
     if (Number.isNaN(date.getTime())) {
       throw new InvalidModifiedAtError("Modified at must be a valid date");
@@ -62,7 +66,10 @@ export class ModifiedAt {
       throw new InvalidModifiedAtError("Modified at must not be in the future");
     }
 
-    if (notBefore !== undefined && date.getTime() < notBefore.reveal().getTime()) {
+    if (
+      notBefore !== undefined &&
+      date.getTime() < notBefore.reveal().getTime()
+    ) {
       throw new InvalidModifiedAtError(
         "Modified at must not be before created at",
       );

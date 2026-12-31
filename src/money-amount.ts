@@ -267,7 +267,11 @@ export class MoneyAmount {
       );
     }
 
-    return new MoneyAmount(minorUnits === 0 ? 0 : minorUnits, currency, decimals);
+    return new MoneyAmount(
+      minorUnits === 0 ? 0 : minorUnits,
+      currency,
+      decimals,
+    );
   }
 
   /**

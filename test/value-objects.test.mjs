@@ -145,7 +145,10 @@ describe("CreatedAt", () => {
 
   it("rejects invalid and future timestamps", () => {
     assert.throws(() => CreatedAt.create("not-a-date"), InvalidCreatedAtError);
-    assert.throws(() => CreatedAt.create(new Date(Number.NaN)), InvalidCreatedAtError);
+    assert.throws(
+      () => CreatedAt.create(new Date(Number.NaN)),
+      InvalidCreatedAtError,
+    );
     assert.throws(
       () => CreatedAt.create(Date.now() + 10 * 60 * 1000),
       InvalidCreatedAtError,
@@ -218,11 +221,23 @@ describe("PhoneNumber", () => {
 
   it("rejects invalid phone numbers", () => {
     assert.throws(() => PhoneNumber.create("   "), InvalidPhoneNumberError);
-    assert.throws(() => PhoneNumber.create("4155552671"), InvalidPhoneNumberError);
-    assert.throws(() => PhoneNumber.create("+0123456789"), InvalidPhoneNumberError);
+    assert.throws(
+      () => PhoneNumber.create("4155552671"),
+      InvalidPhoneNumberError,
+    );
+    assert.throws(
+      () => PhoneNumber.create("+0123456789"),
+      InvalidPhoneNumberError,
+    );
     assert.throws(() => PhoneNumber.create("+123456"), InvalidPhoneNumberError);
-    assert.throws(() => PhoneNumber.create("+1234567890123456"), InvalidPhoneNumberError);
-    assert.throws(() => PhoneNumber.create("+1 415 CALL NOW"), InvalidPhoneNumberError);
+    assert.throws(
+      () => PhoneNumber.create("+1234567890123456"),
+      InvalidPhoneNumberError,
+    );
+    assert.throws(
+      () => PhoneNumber.create("+1 415 CALL NOW"),
+      InvalidPhoneNumberError,
+    );
   });
 });
 
@@ -248,8 +263,14 @@ describe("Identifier", () => {
     assert.throws(() => Identifier.create("abc"), InvalidIdentifierError);
     assert.throws(() => Identifier.create(""), InvalidIdentifierError);
     assert.throws(() => Identifier.create(Number.NaN), InvalidIdentifierError);
-    assert.throws(() => Identifier.create(Number.POSITIVE_INFINITY), InvalidIdentifierError);
-    assert.throws(() => Identifier.create(Number.MAX_SAFE_INTEGER + 1), InvalidIdentifierError);
+    assert.throws(
+      () => Identifier.create(Number.POSITIVE_INFINITY),
+      InvalidIdentifierError,
+    );
+    assert.throws(
+      () => Identifier.create(Number.MAX_SAFE_INTEGER + 1),
+      InvalidIdentifierError,
+    );
   });
 });
 
@@ -309,8 +330,14 @@ describe("DisplayName", () => {
 
   it("rejects invalid names", () => {
     assert.throws(() => DisplayName.create("   "), InvalidDisplayNameError);
-    assert.throws(() => DisplayName.create("a".repeat(51)), InvalidDisplayNameError);
-    assert.throws(() => DisplayName.create("Ada\nLovelace"), InvalidDisplayNameError);
+    assert.throws(
+      () => DisplayName.create("a".repeat(51)),
+      InvalidDisplayNameError,
+    );
+    assert.throws(
+      () => DisplayName.create("Ada\nLovelace"),
+      InvalidDisplayNameError,
+    );
   });
 });
 
@@ -392,14 +419,8 @@ describe("Username", () => {
     assert.throws(() => Username.create("   "), InvalidUsernameError);
     assert.throws(() => Username.create("ab"), InvalidUsernameError);
     assert.throws(() => Username.create(" a "), InvalidUsernameError);
-    assert.throws(
-      () => Username.create("a".repeat(31)),
-      InvalidUsernameError,
-    );
-    assert.throws(
-      () => Username.create("ada lovelace"),
-      InvalidUsernameError,
-    );
+    assert.throws(() => Username.create("a".repeat(31)), InvalidUsernameError);
+    assert.throws(() => Username.create("ada lovelace"), InvalidUsernameError);
     assert.throws(() => Username.create("ada!"), InvalidUsernameError);
     assert.throws(
       () => Username.create("ada@example.com"),
@@ -527,10 +548,7 @@ describe("MoneyAmount", () => {
       () => MoneyAmount.create("1", "XXX"),
       InvalidMoneyAmountError,
     );
-    assert.throws(
-      () => MoneyAmount.create("1", "ZZZ"),
-      InvalidCurrencyError,
-    );
+    assert.throws(() => MoneyAmount.create("1", "ZZZ"), InvalidCurrencyError);
   });
 
   it("adds, subtracts, and multiplies amounts in the same currency", () => {
@@ -623,10 +641,7 @@ describe("WebsiteUrl", () => {
       "https://Example.COM/docs?q=hello world#top",
     );
 
-    assert.equal(
-      docs.reveal(),
-      "https://example.com/docs?q=hello%20world#top",
-    );
+    assert.equal(docs.reveal(), "https://example.com/docs?q=hello%20world#top");
     assert.equal(
       WebsiteUrl.create("http://example.com/path").reveal(),
       "http://example.com/path",
@@ -636,7 +651,10 @@ describe("WebsiteUrl", () => {
   it("rejects invalid website URLs", () => {
     assert.throws(() => WebsiteUrl.create(""), InvalidWebsiteUrlError);
     assert.throws(() => WebsiteUrl.create("   "), InvalidWebsiteUrlError);
-    assert.throws(() => WebsiteUrl.create("example.com"), InvalidWebsiteUrlError);
+    assert.throws(
+      () => WebsiteUrl.create("example.com"),
+      InvalidWebsiteUrlError,
+    );
     assert.throws(
       () => WebsiteUrl.create("ftp://example.com"),
       InvalidWebsiteUrlError,
@@ -657,14 +675,8 @@ describe("WebsiteUrl", () => {
       () => WebsiteUrl.create("https://user@example.com"),
       InvalidWebsiteUrlError,
     );
-    assert.throws(
-      () => WebsiteUrl.create("https://"),
-      InvalidWebsiteUrlError,
-    );
-    assert.throws(
-      () => WebsiteUrl.create("not a url"),
-      InvalidWebsiteUrlError,
-    );
+    assert.throws(() => WebsiteUrl.create("https://"), InvalidWebsiteUrlError);
+    assert.throws(() => WebsiteUrl.create("not a url"), InvalidWebsiteUrlError);
     assert.throws(
       () => WebsiteUrl.create("https://example.com/\npath"),
       InvalidWebsiteUrlError,
@@ -692,10 +704,7 @@ describe("DateOfBirth", () => {
       ),
       true,
     );
-    assert.equal(
-      dateOfBirth.equals(DateOfBirth.create("1990-02-01")),
-      false,
-    );
+    assert.equal(dateOfBirth.equals(DateOfBirth.create("1990-02-01")), false);
     assert.equal(
       dateOfBirth.reveal().toISOString(),
       "1990-01-31T00:00:00.000Z",

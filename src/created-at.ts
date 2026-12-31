@@ -46,7 +46,8 @@ export class CreatedAt {
    * ```
    */
   static create(value: Date | string | number): CreatedAt {
-    const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+    const date =
+      value instanceof Date ? new Date(value.getTime()) : new Date(value);
 
     if (Number.isNaN(date.getTime())) {
       throw new InvalidCreatedAtError("Created at must be a valid date");
