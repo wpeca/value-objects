@@ -2,27 +2,39 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  CountryCode,
   CreatedAt,
   Currency,
+  DateOfBirth,
   DisplayName,
   FirstName,
   Identifier,
+  InvalidCountryCodeError,
   InvalidCreatedAtError,
   InvalidCurrencyError,
+  InvalidDateOfBirthError,
   InvalidDisplayNameError,
   InvalidFirstNameError,
   InvalidIdentifierError,
   InvalidLastNameError,
+  InvalidLocaleError,
   InvalidModifiedAtError,
+  InvalidMoneyAmountError,
   InvalidPasswordError,
   InvalidPasswordHashError,
   InvalidPhoneNumberError,
+  InvalidSlugError,
   InvalidUsernameError,
+  InvalidWebsiteUrlError,
   LastName,
+  Locale,
   ModifiedAt,
+  MoneyAmount,
   Password,
   PhoneNumber,
+  Slug,
   Username,
+  WebsiteUrl,
 } from "../dist/index.js";
 
 describe("Password", () => {
@@ -400,5 +412,435 @@ describe("Username", () => {
     assert.throws(() => Username.create("ada."), InvalidUsernameError);
     assert.throws(() => Username.create("___"), InvalidUsernameError);
     assert.throws(() => Username.create("ada\nlovelace"), InvalidUsernameError);
+  });
+});
+
+describe("MoneyAmount", () => {
+  it("stores exact amounts in minor units with a currency", () => {
+    const price = MoneyAmount.create(" 19.99 ", "usd");
+
+    assert.equal(price.amount, 19.99);
+    assert.equal(price.minorUnits, 1999);
+    assert.equal(price.currency.reveal(), "USD");
+    assert.equal(price.reveal(), 19.99);
+    assert.equal(price.toString(), "19.99 USD");
+    assert.equal(JSON.stringify(price), '{"amount":19.99,"currency":"USD"}');
+    assert.equal(
+      price.equals(MoneyAmount.create(19.99, Currency.create("USD"))),
+      true,
+    );
+    assert.equal(price.equals(MoneyAmount.create("19.99", "EUR")), false);
+    assert.equal(price.equals(MoneyAmount.create("19.98", "USD")), false);
+
+    assert.equal(MoneyAmount.create("0.05", "USD").toString(), "0.05 USD");
+    assert.equal(MoneyAmount.create("-0", "USD").toString(), "0.00 USD");
+    assert.equal(MoneyAmount.create("-5.5", "USD").minorUnits, -550);
+    assert.equal(MoneyAmount.create("-5.5", "USD").toString(), "-5.50 USD");
+    assert.equal(
+      JSON.stringify(MoneyAmount.create("-5.5", "USD")),
+      '{"amount":-5.5,"currency":"USD"}',
+    );
+  });
+
+  it("supports currencies with 0, 3, and 4 decimal places", () => {
+    const yen = MoneyAmount.create("100", "JPY");
+    const dinar = MoneyAmount.create("1.234", "KWD");
+    const unidad = MoneyAmount.create("1.2345", "CLF");
+
+    assert.equal(yen.minorUnits, 100);
+    assert.equal(yen.amount, 100);
+    assert.equal(yen.toString(), "100 JPY");
+    assert.equal(dinar.minorUnits, 1234);
+    assert.equal(dinar.amount, 1.234);
+    assert.equal(dinar.toString(), "1.234 KWD");
+    assert.equal(unidad.minorUnits, 12345);
+    assert.equal(unidad.toString(), "1.2345 CLF");
+  });
+
+  it("accepts numbers, strings, signs, exponents, and trailing zeros", () => {
+    assert.equal(MoneyAmount.create(12, "USD").toString(), "12.00 USD");
+    assert.equal(MoneyAmount.create(".5", "USD").toString(), "0.50 USD");
+    assert.equal(MoneyAmount.create("12.3400", "USD").minorUnits, 1234);
+    assert.equal(MoneyAmount.create("+1.5", "USD").minorUnits, 150);
+    assert.equal(MoneyAmount.create("1e2", "USD").minorUnits, 10000);
+    assert.equal(
+      MoneyAmount.create("90071992547409.91", "USD").minorUnits,
+      Number.MAX_SAFE_INTEGER,
+    );
+  });
+
+  it("rejects invalid amounts and unsupported currencies", () => {
+    assert.throws(() => MoneyAmount.create("", "USD"), InvalidMoneyAmountError);
+    assert.throws(
+      () => MoneyAmount.create("   ", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create(Number.NaN, "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create(Number.POSITIVE_INFINITY, "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("abc", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1,000.00", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("$10", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1.234", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("0.001", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1.5", "JPY"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1.2345", "KWD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("90071992547409.92", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1e100", "USD"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1", "XAU"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1", "XXX"),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => MoneyAmount.create("1", "ZZZ"),
+      InvalidCurrencyError,
+    );
+  });
+
+  it("adds, subtracts, and multiplies amounts in the same currency", () => {
+    const ten = MoneyAmount.create("10.25", "USD");
+    const twoFifty = MoneyAmount.create("2.50", "USD");
+
+    assert.equal(ten.add(twoFifty).toString(), "12.75 USD");
+    assert.equal(ten.subtract(twoFifty).toString(), "7.75 USD");
+    assert.equal(ten.multiply(3).toString(), "30.75 USD");
+    assert.equal(
+      MoneyAmount.create("0.05", "USD").multiply(0.5).toString(),
+      "0.03 USD",
+    );
+    assert.equal(
+      MoneyAmount.create("-0.05", "USD").multiply(0.5).toString(),
+      "-0.03 USD",
+    );
+    assert.throws(
+      () => ten.add(MoneyAmount.create("1.00", "EUR")),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => ten.subtract(MoneyAmount.create("1.00", "EUR")),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(
+      () => ten.add(MoneyAmount.create("90071992547409.91", "USD")),
+      InvalidMoneyAmountError,
+    );
+    assert.throws(() => ten.multiply(Number.NaN), InvalidMoneyAmountError);
+    assert.throws(
+      () => ten.multiply(Number.POSITIVE_INFINITY),
+      InvalidMoneyAmountError,
+    );
+  });
+});
+
+describe("CountryCode", () => {
+  it("normalizes ISO 3166-1 alpha-2 codes to uppercase", () => {
+    const country = CountryCode.create("  us  ");
+
+    assert.equal(country.reveal(), "US");
+    assert.equal(country.toString(), "US");
+    assert.equal(JSON.stringify(country), '"US"');
+    assert.equal(country.length, 2);
+    assert.equal(country.equals(CountryCode.create("US")), true);
+    assert.equal(country.equals(CountryCode.create("GB")), false);
+  });
+
+  it("accepts officially assigned codes", () => {
+    for (const code of ["AD", "AX", "BQ", "BR", "GB", "JP", "US", "ZA", "ZW"]) {
+      assert.equal(CountryCode.create(code).reveal(), code);
+    }
+  });
+
+  it("rejects malformed and unassigned codes", () => {
+    assert.throws(() => CountryCode.create(""), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("   "), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("U"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("USA"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("U1"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("U$"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("U S"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("ABC"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("UK"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("XX"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("XK"), InvalidCountryCodeError);
+    assert.throws(() => CountryCode.create("ＵＳ"), InvalidCountryCodeError);
+  });
+});
+
+describe("WebsiteUrl", () => {
+  it("normalizes valid http and https URLs", () => {
+    const website = WebsiteUrl.create("  HTTPS://Example.COM:443  ");
+
+    assert.equal(website.reveal(), "https://example.com/");
+    assert.equal(website.toString(), "https://example.com/");
+    assert.equal(JSON.stringify(website), '"https://example.com/"');
+    assert.equal(website.length, 20);
+    assert.equal(
+      website.equals(WebsiteUrl.create("https://example.com")),
+      true,
+    );
+    assert.equal(
+      website.equals(WebsiteUrl.create("http://example.com/")),
+      false,
+    );
+
+    const docs = WebsiteUrl.create(
+      "https://Example.COM/docs?q=hello world#top",
+    );
+
+    assert.equal(
+      docs.reveal(),
+      "https://example.com/docs?q=hello%20world#top",
+    );
+    assert.equal(
+      WebsiteUrl.create("http://example.com/path").reveal(),
+      "http://example.com/path",
+    );
+  });
+
+  it("rejects invalid website URLs", () => {
+    assert.throws(() => WebsiteUrl.create(""), InvalidWebsiteUrlError);
+    assert.throws(() => WebsiteUrl.create("   "), InvalidWebsiteUrlError);
+    assert.throws(() => WebsiteUrl.create("example.com"), InvalidWebsiteUrlError);
+    assert.throws(
+      () => WebsiteUrl.create("ftp://example.com"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("mailto:user@example.com"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("javascript:alert(1)"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("https://user:pass@example.com"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("https://user@example.com"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("https://"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("not a url"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create("https://example.com/\npath"),
+      InvalidWebsiteUrlError,
+    );
+    assert.throws(
+      () => WebsiteUrl.create(`https://example.com/${"a".repeat(2048)}`),
+      InvalidWebsiteUrlError,
+    );
+  });
+});
+
+describe("DateOfBirth", () => {
+  it("accepts YYYY-MM-DD strings and Date objects as date-only values", () => {
+    const dateOfBirth = DateOfBirth.create(" 1990-01-31 ");
+
+    assert.equal(dateOfBirth.toString(), "1990-01-31");
+    assert.equal(dateOfBirth.toJSON(), "1990-01-31");
+    assert.equal(
+      JSON.stringify({ dateOfBirth }),
+      '{"dateOfBirth":"1990-01-31"}',
+    );
+    assert.equal(
+      dateOfBirth.equals(
+        DateOfBirth.create(new Date("1990-01-31T15:45:00.000Z")),
+      ),
+      true,
+    );
+    assert.equal(
+      dateOfBirth.equals(DateOfBirth.create("1990-02-01")),
+      false,
+    );
+    assert.equal(
+      dateOfBirth.reveal().toISOString(),
+      "1990-01-31T00:00:00.000Z",
+    );
+  });
+
+  it("returns a defensive copy from reveal", () => {
+    const dateOfBirth = DateOfBirth.create("1990-01-31");
+    const date = dateOfBirth.reveal();
+    date.setUTCFullYear(1999);
+
+    assert.equal(dateOfBirth.toString(), "1990-01-31");
+  });
+
+  it("accepts today's UTC date", () => {
+    const today = new Date().toISOString().slice(0, 10);
+
+    assert.equal(DateOfBirth.create(today).toString(), today);
+  });
+
+  it("rejects invalid formats, calendar dates, and future dates", () => {
+    assert.throws(() => DateOfBirth.create(""), InvalidDateOfBirthError);
+    assert.throws(() => DateOfBirth.create("   "), InvalidDateOfBirthError);
+    assert.throws(
+      () => DateOfBirth.create("1990-1-31"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("31-01-1990"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("1990/01/31"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("1990-02-30"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("1990-13-01"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("1990-00-10"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("1990-01-01T00:00:00.000Z"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("not-a-date"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create(new Date(Number.NaN)),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create("2999-01-01"),
+      InvalidDateOfBirthError,
+    );
+    assert.throws(
+      () => DateOfBirth.create(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)),
+      InvalidDateOfBirthError,
+    );
+  });
+});
+
+describe("Locale", () => {
+  it("normalizes BCP 47 tags to canonical form", () => {
+    const locale = Locale.create("  pt-br  ");
+
+    assert.equal(locale.reveal(), "pt-BR");
+    assert.equal(locale.toString(), "pt-BR");
+    assert.equal(JSON.stringify(locale), '"pt-BR"');
+    assert.equal(locale.length, 5);
+    assert.equal(locale.equals(Locale.create("PT-BR")), true);
+    assert.equal(locale.equals(Locale.create("en-US")), false);
+    assert.equal(Locale.create("ZH-hant-tw").reveal(), "zh-Hant-TW");
+  });
+
+  it("accepts language, script, region, and extension subtags", () => {
+    for (const tag of [
+      "en",
+      "en-US",
+      "es-419",
+      "zh-Hant-TW",
+      "en-US-u-ca-gregory",
+    ]) {
+      assert.equal(Locale.create(tag).reveal(), tag);
+    }
+  });
+
+  it("rejects invalid locales", () => {
+    assert.throws(() => Locale.create(""), InvalidLocaleError);
+    assert.throws(() => Locale.create("   "), InvalidLocaleError);
+    assert.throws(() => Locale.create("en_US"), InvalidLocaleError);
+    assert.throws(() => Locale.create("not a locale"), InvalidLocaleError);
+    assert.throws(() => Locale.create("123"), InvalidLocaleError);
+    assert.throws(() => Locale.create("en,fr"), InvalidLocaleError);
+    assert.throws(() => Locale.create("en-US, fr"), InvalidLocaleError);
+    assert.throws(() => Locale.create("en--US"), InvalidLocaleError);
+    assert.throws(() => Locale.create("en\u0000US"), InvalidLocaleError);
+  });
+});
+
+describe("Slug", () => {
+  it("trims, lowercases, and exposes the slug", () => {
+    const slug = Slug.create("  Hello-World  ");
+
+    assert.equal(slug.reveal(), "hello-world");
+    assert.equal(slug.toString(), "hello-world");
+    assert.equal(JSON.stringify(slug), '"hello-world"');
+    assert.equal(slug.length, 11);
+    assert.equal(slug.equals(Slug.create("HELLO-WORLD")), true);
+    assert.equal(slug.equals(Slug.create("hello-world-2")), false);
+  });
+
+  it("accepts valid slugs at the length boundaries", () => {
+    for (const value of [
+      "a",
+      "hello",
+      "hello-world",
+      "post-123",
+      "a1-b2-c3",
+      "a".repeat(100),
+    ]) {
+      assert.equal(Slug.create(value).reveal(), value);
+    }
+  });
+
+  it("rejects invalid slugs", () => {
+    assert.throws(() => Slug.create(""), InvalidSlugError);
+    assert.throws(() => Slug.create("   "), InvalidSlugError);
+    assert.throws(() => Slug.create("hello world"), InvalidSlugError);
+    assert.throws(() => Slug.create("hello_world"), InvalidSlugError);
+    assert.throws(() => Slug.create("hello.world"), InvalidSlugError);
+    assert.throws(() => Slug.create("hello--world"), InvalidSlugError);
+    assert.throws(() => Slug.create("-hello"), InvalidSlugError);
+    assert.throws(() => Slug.create("hello-"), InvalidSlugError);
+    assert.throws(() => Slug.create("hello!"), InvalidSlugError);
+    assert.throws(() => Slug.create("café"), InvalidSlugError);
+    assert.throws(() => Slug.create("a".repeat(101)), InvalidSlugError);
+    assert.throws(() => Slug.create("hello\nworld"), InvalidSlugError);
   });
 });

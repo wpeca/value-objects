@@ -5,9 +5,11 @@ Guidance for coding agents working in this repository.
 ## Project
 
 A small, private TypeScript package (pnpm, ESM) containing domain value objects:
-`FirstName`, `LastName`, `DisplayName`, `Username`, `PhoneNumber`, `Identifier`,
-`Currency`, `Password`, `CreatedAt`, and `ModifiedAt`. No runtime dependencies;
-Node built-ins only (`node:crypto`).
+`FirstName`, `LastName`, `DisplayName`, `Username`, `Slug`, `PhoneNumber`,
+`Identifier`, `Currency`, `MoneyAmount`, `CountryCode`, `WebsiteUrl`, `Locale`,
+`DateOfBirth`, `Password`, `CreatedAt`, and `ModifiedAt`. No runtime
+dependencies; Node built-ins only (`node:crypto`, `URL`,
+`Intl.getCanonicalLocales`).
 
 ## Commands
 
@@ -36,9 +38,15 @@ src/
   last-name.ts   LastName, InvalidLastNameError
   display-name.ts DisplayName, InvalidDisplayNameError
   username.ts    Username, InvalidUsernameError
+  slug.ts        Slug, InvalidSlugError
   phone-number.ts PhoneNumber, InvalidPhoneNumberError
   identifier.ts  Identifier, InvalidIdentifierError
   currency.ts    Currency, InvalidCurrencyError
+  money-amount.ts MoneyAmount, InvalidMoneyAmountError
+  country-code.ts CountryCode, InvalidCountryCodeError
+  website-url.ts WebsiteUrl, InvalidWebsiteUrlError
+  locale.ts      Locale, InvalidLocaleError
+  date-of-birth.ts DateOfBirth, InvalidDateOfBirthError
   created-at.ts  CreatedAt, InvalidCreatedAtError
   modified-at.ts ModifiedAt, InvalidModifiedAtError
 test/
@@ -96,6 +104,36 @@ test/
   codes); it is normalized to uppercase and unknown codes are rejected.
   `length` is always 3; `reveal()`, `toString()`, and `toJSON()` return the
   uppercase code.
+- **MoneyAmount specifics**: pairs a `Currency` with a signed amount stored as
+  an exact safe integer in minor units. Accepts a number or decimal string;
+  decimal places follow the currency (0, 2, 3, or 4), and excess non-zero
+  decimals are rejected. Currencies without decimal minor units (metals,
+  funds, `XTS`, `XXX`) are rejected. Supports `equals`, same-currency `add`
+  and `subtract`, and `multiply` (rounding halves away from zero). Exposes
+  `amount`, `minorUnits`, and `currency`; `toJSON()` returns
+  `{ amount, currency }`.
+- **CountryCode specifics**: input is trimmed, must be a two-letter code, and
+  is normalized to uppercase. Only officially assigned ISO 3166-1 alpha-2
+  codes (249) are accepted. `length` is always 2; `reveal()`, `toString()`,
+  and `toJSON()` return the uppercase code.
+- **WebsiteUrl specifics**: input is trimmed, must be at most 2048 characters,
+  contain no control characters, and parse as an absolute `http` or `https`
+  URL with no embedded credentials. Stores the `URL`-normalized `href`
+  (lowercased scheme/host, default port removed, percent-encoded path).
+  `reveal()`, `toString()`, and `toJSON()` return the normalized URL.
+- **Locale specifics**: input is trimmed and must be a single BCP 47 tag;
+  canonicalized via `Intl.getCanonicalLocales` (rejects blank, malformed, and
+  comma-separated tags). `reveal()`, `toString()`, and `toJSON()` return the
+  canonical tag.
+- **DateOfBirth specifics**: accepts a `Date` (using its UTC calendar date) or
+  a strict `YYYY-MM-DD` string; rejects invalid dates, timestamps with a time
+  component, and dates after the current UTC date. Stored at UTC midnight;
+  `reveal()` returns a defensive `Date` copy; `toString()` and `toJSON()`
+  return `YYYY-MM-DD`.
+- **Slug specifics**: input is trimmed and lowercased; must be non-blank, at
+  most 100 characters, and match `[a-z0-9]+(?:-[a-z0-9]+)*` (ASCII letters
+  and digits, single hyphen separators). `reveal()`, `toString()`, and
+  `toJSON()` return the lowercase slug.
 - **Timestamp specifics**: `CreatedAt` and `ModifiedAt` accept a `Date`,
   ISO-8601 string, or epoch milliseconds; reject invalid dates and timestamps
   more than 5 minutes in the future. `ModifiedAt.create(value, notBefore?)`
